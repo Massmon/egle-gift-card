@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your gift card | Egle Skin Care</title>
+<meta property="og:title" content="You've received a gift card to Egle Skin Care">
+<meta property="og:description" content="Tap to open your gift.">
+<meta property="og:image" content="https://massmon.github.io/egle-gift-card/images/card.jpg">
+<link rel="preload" as="image" href="images/card.jpg">
+<style>
+@font-face{font-family:Script;src:url(fonts/script.woff2)}
+@font-face{font-family:Sans;font-weight:300;src:url(fonts/sans-300.woff2)}
+@font-face{font-family:Sans;font-weight:400;src:url(fonts/sans-400.woff2)}
+@font-face{font-family:Sans;font-weight:500;src:url(fonts/sans-500.woff2)}
+:root{--ink:#151112;--paper:#f8f2ea;--soft:#6b5c5c;
+  --w:min(84vw,560px,58svh); --h:calc(var(--w)*.7123);           /* envelope */
+  --cw:min(92vw,820px,98svh); --s:calc(var(--w)*.95)}
+*{box-sizing:border-box;margin:0}
+body{font:400 17px/1.5 Sans,Arial,sans-serif;color:var(--ink);background:#7d0d14;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.satin{position:fixed;inset:0;z-index:-1;background:#7d0d14 url(images/satin.jpg) center/cover}
+.satin::after{content:"";position:absolute;inset:0;background:rgba(40,0,4,.24)}
+a{color:inherit}
+button,.btn{font:500 16px Sans,Arial,sans-serif;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.panel :focus-visible,.bar :focus-visible{outline-color:#b3121c}
+
+/* ---------- envelope scene ---------- */
+.stage{position:relative;height:100svh;min-height:420px;overflow:hidden}
+.layer{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2)}
+.layer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.addr,.back,.front{filter:drop-shadow(0 14px 22px rgba(30,0,3,.45))}
+.back{filter:none}
+.addr{z-index:4;background:var(--paper);border-radius:5px;container-type:inline-size}
+.addr .ret{position:absolute;left:5%;top:8%;width:19%;mix-blend-mode:multiply}
+.addr .to{position:absolute;left:8%;right:8%;top:45%;text-align:center;font:400 13cqw/1.15 Script,cursive;overflow-wrap:anywhere}
+.addr .to.long{font-size:9cqw}
+.stamp{position:absolute;right:5%;top:7%;width:17%;aspect-ratio:4/5;padding:1.3cqw;background:
+  radial-gradient(circle,transparent 32%,#fff 34%) -1cqw -1cqw/2cqw 2cqw;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.stamp div{height:100%;background:#a81119 url(images/satin.jpg) 30% 60%/500%;display:grid;place-items:center}
+.stamp div{color:#fff;font:400 11cqw/1 Script,cursive}
+.back{z-index:1}.front{z-index:3}
+.card{z-index:2;position:absolute;left:50%;top:50%;width:var(--cw);aspect-ratio:7/5;margin:calc(var(--cw)*-.35714) 0 0 calc(var(--cw)/-2);
+  border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 18px 40px rgba(30,0,3,.5);display:block}
+.after{position:absolute;z-index:6;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;pointer-events:none}
+.after button{pointer-events:auto;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(255,255,255,.55);background:rgba(50,0,4,.55);color:#fff;font-size:15px}
+.wait .after,.wait .bar{visibility:hidden}
+
+/* ---------- details ---------- */
+.panel{width:min(92vw,640px);margin:0 auto 32px;padding:36px clamp(22px,6vw,44px) 40px;border-radius:14px;background:rgba(255,246,243,.93)}
+h1{font-weight:500;font-size:clamp(25px,6vw,32px);line-height:1.2;text-wrap:balance}
+.msg{margin-top:16px;font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
+h2{margin:34px 0 8px;font-weight:500;font-size:15px;color:var(--soft)}
+.big{font-size:20px;overflow-wrap:anywhere}
+.amount{font-weight:300;font-size:clamp(38px,11vw,54px);line-height:1.1;overflow-wrap:anywhere}
+.amount.words{font-size:clamp(25px,6vw,32px)}
+.code{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.code b{font:500 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.code button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--ink);background:none;color:var(--ink);font-size:15px}
+.place{font-size:20px;text-decoration:underline dotted;text-underline-offset:6px;line-height:1.7}
+iframe{display:block;width:100%;height:280px;border:0;border-radius:10px;margin-top:16px;background:#e9e2df}
+[hidden]{display:none!important}
+.bar{position:fixed;z-index:9;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#fff;border-radius:18px 18px 0 0;text-align:center}
+.btn{display:block;max-width:560px;margin:auto;padding:15px 20px;border-radius:6px;background:var(--ink);color:#fff;text-decoration:none;font-size:17px}
+.btn:hover{background:#b3121c}
+</style>
+</head>
+<body class="wait">
+<div class="satin"></div>
+
+<section class="stage" id="stage" aria-label="Your gift card">
+  <!-- front of the envelope, with the name on it -->
+  <div class="layer addr" id="addr">
+    <img class="ret" src="images/logo-black.png" alt="">
+    <div class="stamp"><div aria-hidden="true">E</div></div>
+    <div class="to" id="to">For you</div>
+  </div>
+
+  <!-- inside of the envelope and the opened flap (behind the card) -->
+  <div class="layer back" id="back">
+    <svg viewBox="0 0 730 520" id="flapOpen" aria-hidden="true">
+      <defs><clipPath id="c1"><path d="M0 4H730L386-304Q365-322 344-304Z"/></clipPath><clipPath id="c2"><path d="M44 4H686L382-270Q365-284 348-270Z"/></clipPath></defs>
+      <path d="M0 4H730L386-304Q365-322 344-304Z" fill="#efe6da"/>
+      <image href="images/satin.jpg" x="0" y="-560" width="730" height="973" clip-path="url(#c2)" preserveAspectRatio="xMidYMid slice"/>
+    </svg>
+    <svg viewBox="0 0 730 520" aria-hidden="true">
+      <defs><clipPath id="c3"><rect width="730" height="520" rx="5"/></clipPath></defs>
+      <image href="images/satin.jpg" x="0" y="-240" width="730" height="973" clip-path="url(#c3)"/>
+      <rect width="730" height="520" rx="5" fill="#2a0003" opacity=".45"/>
+    </svg>
+  </div>
+
+  <img class="card" id="card" src="images/card.jpg" alt="Egle Skin Care gift card, black with a red ribbon and bow">
+
+  <!-- pocket and closed flap (in front of the card) -->
+  <div class="layer front" id="front">
+    <svg viewBox="0 0 730 520" aria-hidden="true">
+      <path d="M0 5L365 300L730 5V515Q730 520 725 520H5Q0 520 0 515Z" fill="#f1e9de"/>
+      <path d="M0 5L330 272V520H5Q0 520 0 515ZM730 5L400 272V520H725Q730 520 730 515Z" fill="#ebe1d4"/>
+      <path d="M3 518L344 248Q365 232 386 248L727 518Q726 520 723 520H7Q4 520 3 518Z" fill="#f8f2ea" stroke="#d8cbba" stroke-width="1.5"/>
+    </svg>
+    <svg viewBox="0 0 730 520" id="flapShut" aria-hidden="true">
+      <defs><filter id="fs" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#5a4636" flood-opacity=".35"/></filter>
+      <radialGradient id="wax" cx=".38" cy=".3"><stop offset="0" stop-color="#e0353c"/><stop offset=".65" stop-color="#b3121c"/><stop offset="1" stop-color="#7d060e"/></radialGradient></defs>
+      <path d="M0 5Q0 0 5 0H725Q730 0 730 5L386 310Q365 328 344 310Z" fill="#fbf6ef" filter="url(#fs)"/>
+      <circle cx="365" cy="300" r="52" fill="url(#wax)" filter="url(#fs)"/><circle cx="365" cy="300" r="42" fill="none" stroke="#7d060e" stroke-opacity=".55" stroke-width="2"/>
+      <text x="363" y="322" text-anchor="middle" font-family="Script,cursive" font-size="66" fill="#fff">E</text>
+    </svg>
+  </div>
+
+  <div class="after"><button id="more">See gift details</button><button id="again">Replay</button></div>
+</section>
+
+<main class="panel" id="details" tabindex="-1">
+  <h1 id="title">You've received a gift card!</h1>
+  <p class="msg" id="msg" hidden></p>
+  <section id="amountBox" hidden><h2>Your gift</h2><p class="amount" id="amount"></p></section>
+  <section id="fromBox" hidden><h2>From</h2><p class="big" id="from"></p></section>
+  <section id="codeBox" hidden><h2>Gift card code</h2><div class="code"><b id="code"></b><button id="copy">Copy code</button></div></section>
+  <section><h2>Location</h2><p class="big" id="biz"></p><a class="place" id="place" target="_blank" rel="noopener"></a>
+    <iframe id="map" title="Map to the studio" loading="lazy"></iframe></section>
+  <section><h2>How to use it</h2><p id="note"></p></section>
+</main>
+
+<div class="bar"><a class="btn" id="book" target="_blank" rel="noopener">Book your appointment</a></div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---- fill in the page from the part of the link after the # ---- */
+function readGift() {
+  try {
+    const b = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+    const g = JSON.parse(new TextDecoder().decode(bytes));
+    return g && typeof g === "object" ? g : {};
+  } catch (e) { return {}; }
+}
+function show(box, el, value, max) {
+  const text = String(value || "").slice(0, max);
+  $(el).textContent = text;
+  $(box).hidden = !text;
+}
+function fill() {
+  const g = readGift(), name = String(g.n || "").slice(0, 40);
+  $("to").textContent = name || "For you";
+  $("to").classList.toggle("long", name.length > 14);
+  $("title").textContent = name ? name + ", you've received a gift card!" : "You've received a gift card!";
+  show("msg", "msg", g.m, 600);
+  show("amountBox", "amount", g.a, 80);
+  $("amount").classList.toggle("words", String(g.a || "").length > 9);
+  show("fromBox", "from", g.f, 60);
+  show("codeBox", "code", g.c, 30);
+  const addr = CONFIG.addressLine1 + ", " + CONFIG.addressLine2;
+  const q = encodeURIComponent(CONFIG.business + ", " + addr);
+  $("biz").textContent = CONFIG.business;
+  $("place").replaceChildren(CONFIG.addressLine1, document.createElement("br"), CONFIG.addressLine2);
+  $("place").href = "https://www.google.com/maps/search/?api=1&query=" + q;
+  $("map").src = "https://www.google.com/maps?q=" + encodeURIComponent(addr) + "&z=14&output=embed";
+  $("note").textContent = g.c ? CONFIG.note : "By appointment only. Tap the button below to book.";
+  $("book").href = CONFIG.bookingUrl;
+}
+
+/* ---- the animation: every step is [element, keyframes, start ms, length ms, easing] ---- */
+let running = [];
+function play() {
+  running.forEach(a => a.cancel());
+  document.body.classList.add("wait");
+  const P = "perspective(1400px) ", H = $("back").offsetHeight;
+  const small = $("back").offsetWidth * .95 / $("card").offsetWidth;   // card size while inside the envelope
+  const away = $("stage").offsetHeight;
+  const out = "cubic-bezier(.2,.7,.2,1)", inn = "cubic-bezier(.6,0,.9,.5)", io = "cubic-bezier(.6,0,.2,1)";
+  const steps = [
+    ["addr", [{opacity:0, translate:"0 60px"}, {opacity:1, translate:"0 0"}], 100, 800, out],
+    ["addr", [{transform:P+"rotateY(0)"}, {transform:P+"rotateY(90deg)"}], 2000, 380, inn],
+    ["addr", [{visibility:"visible"}, {visibility:"hidden"}], 2380, 1, "linear"],
+    ["back", [{transform:P+"rotateY(-90deg)"}, {transform:P+"rotateY(0)"}], 2380, 480, out],
+    ["front",[{transform:P+"rotateY(-90deg)"}, {transform:P+"rotateY(0)"}], 2380, 480, out],
+    ["card", [{visibility:"hidden"}, {visibility:"visible"}], 2880, 1, "linear"],
+    ["flapShut", [{transform:P+"rotateX(0)"}, {transform:P+"rotateX(90deg)"}], 3250, 380, inn],
+    ["flapOpen", [{transform:P+"rotateX(-90deg)"}, {transform:P+"rotateX(0)"}], 3630, 420, out],
+    ["back", [{translate:"0 0"}, {translate:"0 " + H*.45 + "px"}], 3900, 1300, io],
+    ["front",[{translate:"0 0"}, {translate:"0 " + H*.45 + "px"}], 3900, 1300, io],
+    ["card", [{translate:"0 0", scale:small}, {translate:"0 " + -H*.58 + "px", scale:small}], 3900, 1300, io],
+    ["card", [{zIndex:2}, {zIndex:5}], 5200, 1, "linear"],
+    ["back", [{translate:"0 " + H*.45 + "px"}, {translate:"0 " + away*1.1 + "px"}], 5200, 900, inn],
+    ["front",[{translate:"0 " + H*.45 + "px"}, {translate:"0 " + away*1.1 + "px"}], 5200, 900, inn],
+    ["card", [{translate:"0 " + -H*.58 + "px", scale:small}, {translate:"0 -36px", scale:1}], 5260, 1100, io]
+  ];
+  $("flapShut").style.transformOrigin = $("flapOpen").style.transformOrigin = "50% 0";
+  const seen = {};
+  running = steps.map(([id, k, delay, duration, easing]) => {
+    // the first step for each property also sets the starting pose
+    const key = id + Object.keys(k[0]).find(p => p !== "opacity");
+    const fill = seen[key] ? "forwards" : "both"; seen[key] = 1;
+    return $(id).animate(k, {delay, duration, easing, fill});
+  });
+  const last = running[running.length - 1];
+  last.onfinish = () => document.body.classList.remove("wait");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) skip();
+}
+function skip() { running.forEach(a => a.finish()); }
+
+$("stage").addEventListener("click", e => { if (!e.target.closest("button") && document.body.classList.contains("wait")) skip(); });
+$("again").onclick = play;
+$("more").onclick = () => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("details").scrollIntoView({behavior: calm ? "auto" : "smooth"}); $("details").focus({preventScroll:true});
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("code").textContent); $("copy").textContent = "Copied"; }
+  catch (e) { getSelection().selectAllChildren($("code")); $("copy").textContent = "Selected"; }
+  setTimeout(() => $("copy").textContent = "Copy code", 1800);
+};
+let lastW = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; play(); skip(); } });
+addEventListener("hashchange", () => { fill(); scrollTo(0, 0); play(); });
+fill();
+$("card").decode().catch(() => {}).then(() => document.fonts.load("40px Script")).catch(() => {}).then(play);
+</script>
+</body>
+</html>
