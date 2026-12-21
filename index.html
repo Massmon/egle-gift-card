@@ -7,19 +7,19 @@
 <title>Your gift card | Egle Skin Care</title>
 <meta property="og:title" content="You've received a gift card to Egle Skin Care">
 <meta property="og:description" content="Tap to open your gift.">
-<meta property="og:image" content="https://massmon.github.io/egle-gift-card/images/card.jpg">
-<link rel="preload" as="image" href="images/card.jpg">
+<meta property="og:image" content="https://massmon.github.io/egle-gift-card/card.jpg">
+<link rel="preload" as="image" href="card.jpg">
 <style>
-@font-face{font-family:Script;src:url(fonts/script.woff2)}
-@font-face{font-family:Sans;font-weight:300;src:url(fonts/sans-300.woff2)}
-@font-face{font-family:Sans;font-weight:400;src:url(fonts/sans-400.woff2)}
-@font-face{font-family:Sans;font-weight:500;src:url(fonts/sans-500.woff2)}
+@font-face{font-family:Script;src:url(script.woff2)}
+@font-face{font-family:Sans;font-weight:300;src:url(sans-300.woff2)}
+@font-face{font-family:Sans;font-weight:400;src:url(sans-400.woff2)}
+@font-face{font-family:Sans;font-weight:500;src:url(sans-500.woff2)}
 :root{--ink:#151112;--paper:#f8f2ea;--soft:#6b5c5c;
   --w:min(84vw,560px,58svh); --h:calc(var(--w)*.7123);           /* envelope */
   --cw:min(92vw,820px,98svh); --s:calc(var(--w)*.95)}
 *{box-sizing:border-box;margin:0}
 body{font:400 17px/1.5 Sans,Arial,sans-serif;color:var(--ink);background:#7d0d14;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-.satin{position:fixed;inset:0;z-index:-1;background:#7d0d14 url(images/satin.jpg) center/cover}
+.satin{position:fixed;inset:0;z-index:-1;background:#7d0d14 url(satin.jpg) center/cover}
 .satin::after{content:"";position:absolute;inset:0;background:rgba(40,0,4,.24)}
 a{color:inherit}
 button,.btn{font:500 16px Sans,Arial,sans-serif;cursor:pointer}
@@ -38,7 +38,7 @@ button,.btn{font:500 16px Sans,Arial,sans-serif;cursor:pointer}
 .addr .to.long{font-size:9cqw}
 .stamp{position:absolute;right:5%;top:7%;width:17%;aspect-ratio:4/5;padding:1.3cqw;background:
   radial-gradient(circle,transparent 32%,#fff 34%) -1cqw -1cqw/2cqw 2cqw;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
-.stamp div{height:100%;background:#a81119 url(images/satin.jpg) 30% 60%/500%;display:grid;place-items:center}
+.stamp div{height:100%;background:#a81119 url(satin.jpg) 30% 60%/500%;display:grid;place-items:center}
 .stamp div{color:#fff;font:400 11cqw/1 Script,cursive}
 .back{z-index:1}.front{z-index:3}
 .card{z-index:2;position:absolute;left:50%;top:50%;width:var(--cw);aspect-ratio:7/5;margin:calc(var(--cw)*-.35714) 0 0 calc(var(--cw)/-2);
@@ -72,7 +72,7 @@ iframe{display:block;width:100%;height:280px;border:0;border-radius:10px;margin-
 <section class="stage" id="stage" aria-label="Your gift card">
   <!-- front of the envelope, with the name on it -->
   <div class="layer addr" id="addr">
-    <img class="ret" src="images/logo-black.png" alt="">
+    <img class="ret" src="logo-black.png" alt="">
     <div class="stamp"><div aria-hidden="true">E</div></div>
     <div class="to" id="to">For you</div>
   </div>
@@ -82,16 +82,16 @@ iframe{display:block;width:100%;height:280px;border:0;border-radius:10px;margin-
     <svg viewBox="0 0 730 520" id="flapOpen" aria-hidden="true">
       <defs><clipPath id="c1"><path d="M0 4H730L386-304Q365-322 344-304Z"/></clipPath><clipPath id="c2"><path d="M44 4H686L382-270Q365-284 348-270Z"/></clipPath></defs>
       <path d="M0 4H730L386-304Q365-322 344-304Z" fill="#efe6da"/>
-      <image href="images/satin.jpg" x="0" y="-560" width="730" height="973" clip-path="url(#c2)" preserveAspectRatio="xMidYMid slice"/>
+      <image href="satin.jpg" x="0" y="-560" width="730" height="973" clip-path="url(#c2)" preserveAspectRatio="xMidYMid slice"/>
     </svg>
     <svg viewBox="0 0 730 520" aria-hidden="true">
       <defs><clipPath id="c3"><rect width="730" height="520" rx="5"/></clipPath></defs>
-      <image href="images/satin.jpg" x="0" y="-240" width="730" height="973" clip-path="url(#c3)"/>
+      <image href="satin.jpg" x="0" y="-240" width="730" height="973" clip-path="url(#c3)"/>
       <rect width="730" height="520" rx="5" fill="#2a0003" opacity=".45"/>
     </svg>
   </div>
 
-  <img class="card" id="card" src="images/card.jpg" alt="Egle Skin Care gift card, black with a red ribbon and bow">
+  <img class="card" id="card" src="card.jpg" alt="Egle Skin Care gift card, black with a red ribbon and bow">
 
   <!-- pocket and closed flap (in front of the card) -->
   <div class="layer front" id="front">
@@ -130,25 +130,32 @@ iframe{display:block;width:100%;height:280px;border:0;border-radius:10px;margin-
 const $ = id => document.getElementById(id);
 
 /* ---- fill in the page from the part of the link after the # ---- */
-function readGift() {
+// Only the gift card maker, unlocked with its password, can sign a link that passes this check.
+const PUBLIC_KEY = "BD7NNLWmdYmhJQA7FgA6Qmyket6UITKnMXuK/o76kzY0cPIah0j5UxDRDzc1uotfHETY2QKuDQPtbPnNY3dvUME=";
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function readGift() {
+  if (location.hash.length < 2) return {};
   try {
-    const b = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
-    const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
-    const g = JSON.parse(new TextDecoder().decode(bytes));
-    return g && typeof g === "object" ? g : {};
-  } catch (e) { return {}; }
+    const [body, sig] = location.hash.slice(1).split(".");
+    const alg = {name: "ECDSA", namedCurve: "P-256"};
+    const key = await crypto.subtle.importKey("raw", unb64(PUBLIC_KEY), alg, false, ["verify"]);
+    const ok = await crypto.subtle.verify({name: "ECDSA", hash: "SHA-256"}, key, unb64(sig), unb64(body));
+    if (ok) return JSON.parse(new TextDecoder().decode(unb64(body)));
+  } catch (e) {}
+  return {bad: true};
 }
 function show(box, el, value, max) {
   const text = String(value || "").slice(0, max);
   $(el).textContent = text;
   $(box).hidden = !text;
 }
-function fill() {
-  const g = readGift(), name = String(g.n || "").slice(0, 40);
+async function fill() {
+  const g = await readGift(), name = String(g.n || "").slice(0, 40);
   $("to").textContent = name || "For you";
   $("to").classList.toggle("long", name.length > 14);
   $("title").textContent = name ? name + ", you've received a gift card!" : "You've received a gift card!";
-  show("msg", "msg", g.m, 600);
+  if (g.bad) $("title").textContent = "We couldn't verify this gift card";
+  show("msg", "msg", g.bad ? "The link may be incomplete. Try opening it from the original email again, or contact " + CONFIG.business + "." : g.m, 600);
   show("amountBox", "amount", g.a, 80);
   $("amount").classList.toggle("words", String(g.a || "").length > 9);
   show("fromBox", "from", g.f, 60);
@@ -216,9 +223,8 @@ $("copy").onclick = async () => {
 };
 let lastW = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; play(); skip(); } });
-addEventListener("hashchange", () => { fill(); scrollTo(0, 0); play(); });
-fill();
-$("card").decode().catch(() => {}).then(() => document.fonts.load("40px Script")).catch(() => {}).then(play);
+addEventListener("hashchange", async () => { await fill(); scrollTo(0, 0); play(); });
+fill().catch(() => {}).then(() => $("card").decode()).catch(() => {}).then(() => document.fonts.load("40px Script")).catch(() => {}).then(play);
 </script>
 </body>
 </html>

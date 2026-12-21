@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gift card maker</title>
+<style>
+@font-face{font-family:Sans;font-weight:400;src:url(sans-400.woff2)}
+@font-face{font-family:Sans;font-weight:500;src:url(sans-500.woff2)}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 Sans,Arial,sans-serif;color:#151112;background:#f3eeee;padding:32px 20px 60px}
+.wrap{max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:40px}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-weight:500;font-size:28px;margin-bottom:20px}h2{font-weight:500;font-size:19px;margin-bottom:12px}
+label{display:block;font-weight:500;margin-bottom:16px}label span{font-weight:400;color:#6b5c5c}
+input,textarea{display:block;width:100%;margin-top:5px;padding:11px 12px;font:400 16px Sans,Arial,sans-serif;border:1px solid #a89a9a;border-radius:6px;background:#fff;color:inherit}
+textarea{height:96px;resize:vertical}
+button{font:500 16px Sans,Arial,sans-serif;min-height:46px;padding:0 18px;border-radius:6px;border:1px solid #151112;background:#fff;color:#151112;cursor:pointer}
+button.main{background:#151112;color:#fff}button:hover{border-color:#b3121c}button.main:hover{background:#b3121c}
+:focus-visible{outline:3px solid #b3121c;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+#say{min-height:48px;color:#8a0710;font-weight:500}
+.mail{background:#fff;border-radius:10px;padding:0 0 1px;overflow:hidden;border:1px solid #d9cfcf}
+.subj{padding:14px 20px;border-bottom:1px solid #e6dede;overflow-wrap:anywhere}
+#gate{max-width:380px;margin:12vh auto 0}#gateSay{margin-top:12px;color:#8a0710;font-weight:500}[hidden]{display:none!important}
+.log{max-width:1120px;margin:44px auto 0}.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;background:#fff}.t th,.t td{text-align:left;padding:10px 12px;border-bottom:1px solid #e6dede;white-space:nowrap}.t th{font-weight:500}
+</style>
+</head>
+<body>
+<form id="gate"><h1>Gift card maker</h1><input type="text" name="username" value="Egle gift cards" autocomplete="username" hidden>
+<label>Password<input id="pw" type="password" autocomplete="current-password" autofocus required></label>
+<button class="main" id="go">Unlock</button><p id="gateSay" role="status"></p></form>
+<div id="app" hidden>
+<div class="wrap">
+  <form id="f" onsubmit="return false" autocomplete="off">
+    <h1>Make a gift card</h1>
+    <label>Recipient's name<input id="n" maxlength="40"></label>
+    <label>Recipient's email<input id="e" type="email"></label>
+    <label>From <span>(who bought it)</span><input id="fr" maxlength="60"></label>
+    <label>Amount or service <span>(100, or Signature Facial)</span><input id="a" maxlength="80"></label>
+    <label>Personal message <span>(optional)</span><textarea id="m" maxlength="600"></textarea></label>
+    <label>Gift card code <span>(made for you, or type your own)</span><input id="c" maxlength="30"></label>
+    <div class="row"><button class="main" id="copy">1. Copy email</button><button class="main" id="gmail">2. Open Gmail</button></div>
+    <div class="row"><button id="test">Open their page</button><button id="link">Copy link only</button><button id="next">New card</button></div>
+    <p id="say" role="status"></p>
+  </form>
+  <div><h2>Email preview</h2><div class="mail"><div class="subj" id="subj"></div><div id="prev"></div></div></div>
+</div>
+<section class="log"><h2>Cards made on this computer</h2><div class="scroll"><table class="t"><thead><tr><th>Date</th><th>Code</th><th>Gift</th><th>For</th><th>From</th><th>Email</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><button id="csv">Download list as spreadsheet</button></div></section>
+</div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id), KEY = "egle-gift-log";
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const say = t => $("say").textContent = t;
+let log = []; try { log = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+
+function newCode() {
+  const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(6));
+  return "EGLE-" + [...r].map(x => abc[x % abc.length]).join("");
+}
+function gift() {
+  let a = $("a").value.trim();
+  if (/^\d[\d,]*(\.\d\d)?$/.test(a)) a = "$" + a;
+  return {n: $("n").value.trim(), f: $("fr").value.trim(), a, m: $("m").value.trim(), c: $("c").value.trim()};
+}
+// Links are signed with a key that is stored here encrypted. Only the password unlocks it.
+const LOCK = {"salt": "J1qIS4BFmaHWLvqRUHxcew==", "iv": "VzGdmf6X6sdPpvb7", "data": "9fBlQ9+mLbwYCzSkGBaPErLXnBe4Qug6FECoyqTqvnEFDzDwgPlYs9BuEq5GYU34E4YKgMiu+OGLeW6KGL/gvlHoMDrpAvEyWDm75wZYorKSNkem0ioFVG4082x+OYxYpg/iCcCFyGl7wIIryD/3zlReSlwfWfpHfTUQMtIFseJl8B4tGFu08mrZAj9W4OrTLz+eoz+bs5mldQ=="};
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const urlSafe = t => t.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+let signKey = null, made = {};
+async function unlock(password) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  const aes = await crypto.subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt: unb64(LOCK.salt), iterations: 600000}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  const raw = await crypto.subtle.decrypt({name: "AES-GCM", iv: unb64(LOCK.iv)}, aes, unb64(LOCK.data));
+  signKey = await crypto.subtle.importKey("pkcs8", raw, {name: "ECDSA", namedCurve: "P-256"}, false, ["sign"]);
+}
+async function sign(g) {
+  const text = JSON.stringify(g), bytes = new TextEncoder().encode(text);
+  const sig = new Uint8Array(await crypto.subtle.sign({name: "ECDSA", hash: "SHA-256"}, signKey, bytes));
+  if (text === JSON.stringify(gift())) made = {text, url: CONFIG.siteUrl + "#" + urlSafe(b64(bytes)) + "." + urlSafe(b64(sig))};
+}
+const link = g => made.text === JSON.stringify(g) ? made.url : "";
+const subject = g => (g.f || "Someone") + " sent you a gift card to " + CONFIG.business;
+
+function email(g, img) {
+  const u = esc(link(g)), biz = esc(CONFIG.business), serif = "font-family:'Times New Roman',Times,serif", sans = "font-family:Arial,Helvetica,sans-serif";
+  const row = (html, pad, style) => `<tr><td align="center" style="padding:${pad};text-align:center;color:#151112;${style || sans}">${html}</td></tr>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff"><tr><td align="center">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px">
+${row(`<img src="${img}logo-black.png" width="170" alt="${biz}" style="display:inline-block;border:0;width:170px;height:auto">`, "28px 20px 14px")}
+${row(`${esc(g.f || "Someone")} sent you a gift card`, "10px 20px 12px", serif + ";font-size:38px;line-height:46px")}
+${row(`<b>${g.a ? esc(g.a) + " to " : ""}${biz}</b>`, "4px 20px 14px", sans + ";font-size:19px;line-height:27px")}
+${g.m ? row(`&ldquo;${esc(g.m).replace(/\n/g, "<br>")}&rdquo;`, "4px 32px 18px", sans + ";font-size:17px;line-height:25px") : ""}
+${row(`<a href="${u}"><img src="${img}card.jpg" width="440" alt="Your gift card" style="display:inline-block;border:0;width:100%;max-width:440px;height:auto"></a>`, "8px 20px 24px")}
+<tr><td align="center" style="padding:0 20px 18px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#151112" style="background-color:#151112;border-radius:5px"><a href="${u}" style="display:inline-block;padding:16px 38px;${sans};font-size:18px;line-height:22px;color:#ffffff;text-decoration:none;border-radius:5px;background-color:#151112"><span style="color:#ffffff">Open your gift</span></a></td></tr></table></td></tr>
+${row(`<a href="${esc(CONFIG.bookingUrl)}" style="color:#2f6fd6;text-decoration:underline">Book an appointment</a>`, "0 20px 30px", sans + ";font-size:16px;line-height:24px")}
+<tr><td align="center" bgcolor="#f4f4f6" style="background-color:#f4f4f6;padding:22px 20px;border-radius:12px;text-align:center;${sans};font-size:14px;line-height:22px;color:#4a4444">${g.c ? `Gift card code: <b>${esc(g.c)}</b><br>` : ""}${biz}<br>${esc(CONFIG.addressLine1)}, ${esc(CONFIG.addressLine2)}</td></tr>
+</table></td></tr></table>`;
+}
+function draw() {
+  const g = gift(); sign(g);
+  $("subj").textContent = "Subject: " + subject(g);
+  $("prev").innerHTML = email(g, "");
+}
+function ready() {
+  const g = gift(), miss = [["n","the recipient's name"],["fr","who it's from"],["a","an amount or service"],["c","a code"]].find(x => !$(x[0]).value.trim());
+  if (miss) { say("Add " + miss[1] + " first."); $(miss[0]).focus(); return null; }
+  if (!link(g)) { say("One moment, then click again."); return null; }
+  return g;
+}
+function save(g) {
+  const item = {d: new Date().toLocaleDateString(), e: $("e").value.trim(), ...g}, i = log.findIndex(x => x.c === g.c);
+  if (i < 0) log.unshift(item); else log[i] = {...item, d: log[i].d};
+  try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {}
+  list();
+}
+function list() {
+  $("rows").replaceChildren(...log.map(x => { const r = document.createElement("tr");
+    [x.d, x.c, x.a, x.n, x.f, x.e].forEach(v => r.insertCell().textContent = v || ""); return r; }));
+}
+async function copyHtml(html, text) {
+  try { await navigator.clipboard.write([new ClipboardItem({"text/html": new Blob([html], {type:"text/html"}), "text/plain": new Blob([text], {type:"text/plain"})})]); return true; }
+  catch (e) {
+    const put = ev => { ev.preventDefault(); ev.clipboardData.setData("text/html", html); ev.clipboardData.setData("text/plain", text); };
+    document.addEventListener("copy", put); const ok = document.execCommand("copy"); document.removeEventListener("copy", put); return ok;
+  }
+}
+$("copy").onclick = async () => { const g = ready(); if (!g) return;
+  const ok = await copyHtml(email(g, CONFIG.siteUrl), subject(g) + "\n\nOpen your gift: " + link(g));
+  if (ok) save(g); say(ok ? "Email copied. Now open Gmail and paste it into the message." : "The browser blocked copying. Try Chrome."); };
+$("gmail").onclick = () => { const g = ready(); if (!g) return;
+  open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent($("e").value.trim()) + "&su=" + encodeURIComponent(subject(g)), "_blank");
+  say("Click in the message area and paste (Ctrl+V, or Cmd+V on a Mac)."); };
+$("test").onclick = () => { const g = ready(); if (g) open(link(g), "_blank"); };
+$("link").onclick = async () => { const g = ready(); if (!g) return;
+  const ok = await copyHtml(`<a href="${esc(link(g))}">${esc(link(g))}</a>`, link(g)); if (ok) save(g); say(ok ? "Link copied. You can text it." : "The browser blocked copying. Try Chrome."); };
+$("next").onclick = () => { $("f").reset(); $("c").value = newCode(); draw(); say(""); $("n").focus(); };
+$("csv").onclick = () => {
+  const q = v => '"' + String(v || "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+  const csv = "\ufeff" + [["Date","Code","Gift","For","From","Email"], ...log.map(x => [x.d,x.c,x.a,x.n,x.f,x.e])].map(r => r.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "gift cards.csv"; a.click();
+};
+$("f").addEventListener("input", draw);
+$("gate").onsubmit = async e => {
+  e.preventDefault(); $("go").disabled = true; $("gateSay").textContent = "Checking...";
+  try {
+    await unlock($("pw").value.trim());
+    $("gate").hidden = true; $("app").hidden = false; $("pw").value = "";
+    $("c").value = newCode(); list(); draw(); $("n").focus();
+  } catch (err) { $("gateSay").textContent = "That password isn't right. Try again."; $("pw").select(); }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>
