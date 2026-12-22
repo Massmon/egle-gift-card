@@ -38,16 +38,19 @@ table.t{border-collapse:collapse;width:100%;background:#fff}.t th,.t td{text-ali
     <label>Recipient's name<input id="n" maxlength="40"></label>
     <label>Recipient's email<input id="e" type="email"></label>
     <label>From <span>(who bought it)</span><input id="fr" maxlength="60"></label>
+    <label>Buyer's email <span>(gets a receipt, optional)</span><input id="be" type="email"></label>
     <label>Amount or service <span>(100, or Signature Facial)</span><input id="a" maxlength="80"></label>
     <label>Personal message <span>(optional)</span><textarea id="m" maxlength="600"></textarea></label>
     <label>Gift card code <span>(made for you, or type your own)</span><input id="c" maxlength="30"></label>
     <div class="row"><button class="main" id="copy">1. Copy email</button><button class="main" id="gmail">2. Open Gmail</button></div>
+    <div class="row"><button class="main" id="rcopy">3. Copy receipt</button><button class="main" id="rgmail">4. Open Gmail for receipt</button></div>
     <div class="row"><button id="test">Open their page</button><button id="link">Copy link only</button><button id="next">New card</button></div>
     <p id="say" role="status"></p>
   </form>
-  <div><h2>Email preview</h2><div class="mail"><div class="subj" id="subj"></div><div id="prev"></div></div></div>
+  <div><h2>Gift email preview</h2><div class="mail"><div class="subj" id="subj"></div><div id="prev"></div></div>
+  <h2 style="margin-top:28px">Receipt preview</h2><div class="mail"><div class="subj" id="rsubj"></div><div id="rprev"></div></div></div>
 </div>
-<section class="log"><h2>Cards made on this computer</h2><div class="scroll"><table class="t"><thead><tr><th>Date</th><th>Code</th><th>Gift</th><th>For</th><th>From</th><th>Email</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section class="log"><h2>Cards made on this computer</h2><div class="scroll"><table class="t"><thead><tr><th>Date</th><th>Code</th><th>Gift</th><th>For</th><th>From</th><th>Email</th><th>Buyer email</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="row"><button id="csv">Download list as spreadsheet</button></div></section>
 </div>
 
@@ -101,10 +104,29 @@ ${row(`<a href="${esc(CONFIG.bookingUrl)}" style="color:#2f6fd6;text-decoration:
 <tr><td align="center" bgcolor="#f4f4f6" style="background-color:#f4f4f6;padding:22px 20px;border-radius:12px;text-align:center;${sans};font-size:14px;line-height:22px;color:#4a4444">${g.c ? `Gift card code: <b>${esc(g.c)}</b><br>` : ""}${biz}<br>${esc(CONFIG.addressLine1)}, ${esc(CONFIG.addressLine2)}<br>By appointment only. Text ${esc(CONFIG.phone)} to book.</td></tr>
 </table></td></tr></table>`;
 }
+const rsubject = g => "Your " + CONFIG.business + " gift card receipt";
+function receipt(g, img) {
+  const biz = esc(CONFIG.business), sans = "font-family:Arial,Helvetica,sans-serif", u = esc(link(g) || CONFIG.siteUrl);
+  const line = (k, v) => v ? `<tr><td style="padding:9px 0;border-bottom:1px solid #eeeeee;${sans};font-size:15px;color:#6b5c5c">${k}</td><td align="right" style="padding:9px 0;border-bottom:1px solid #eeeeee;${sans};font-size:15px;color:#151112;text-align:right"><b>${esc(v)}</b></td></tr>` : "";
+  const to = $("e").value.trim();
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff"><tr><td align="center">
+<table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:520px">
+<tr><td align="center" style="padding:28px 20px 10px"><img src="${img}logo-black.png" width="150" alt="${biz}" style="display:inline-block;border:0;width:150px;height:auto"></td></tr>
+<tr><td align="center" style="padding:8px 20px 6px;${sans};font-size:24px;line-height:31px;color:#151112">Thank you${g.f ? ", " + esc(g.f) : ""}!</td></tr>
+<tr><td align="center" style="padding:0 24px 20px;${sans};font-size:15px;line-height:23px;color:#4a4444">Here is the receipt for the gift card you gave${g.n ? " to " + esc(g.n) : ""}.</td></tr>
+<tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+${line("Gift", g.a)}${line("For", g.n + (to ? " (" + to + ")" : ""))}${line("Gift card code", g.c)}${line("Date", new Date().toLocaleDateString())}
+</table></td></tr>
+<tr><td align="center" style="padding:24px 20px 8px"><a href="${u}" style="${sans};font-size:15px;color:#2f6fd6;text-decoration:underline">View the gift card</a></td></tr>
+<tr><td align="center" style="padding:16px 20px 28px;${sans};font-size:13px;line-height:21px;color:#6b5c5c">${biz}<br>${esc(CONFIG.addressLine1)}, ${esc(CONFIG.addressLine2)}<br>Questions? Text ${esc(CONFIG.phone)}</td></tr>
+</table></td></tr></table>`;
+}
 function draw() {
   const g = gift(); sign(g);
   $("subj").textContent = "Subject: " + subject(g);
   $("prev").innerHTML = email(g, "");
+  $("rsubj").textContent = "Subject: " + rsubject(g);
+  $("rprev").innerHTML = receipt(g, "");
 }
 function ready() {
   const g = gift(), miss = [["n","the recipient's name"],["fr","who it's from"],["a","an amount or service"],["c","a code"]].find(x => !$(x[0]).value.trim());
@@ -113,14 +135,14 @@ function ready() {
   return g;
 }
 function save(g) {
-  const item = {d: new Date().toLocaleDateString(), e: $("e").value.trim(), ...g}, i = log.findIndex(x => x.c === g.c);
+  const item = {d: new Date().toLocaleDateString(), e: $("e").value.trim(), be: $("be").value.trim(), ...g}, i = log.findIndex(x => x.c === g.c);
   if (i < 0) log.unshift(item); else log[i] = {...item, d: log[i].d};
   try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {}
   list();
 }
 function list() {
   $("rows").replaceChildren(...log.map(x => { const r = document.createElement("tr");
-    [x.d, x.c, x.a, x.n, x.f, x.e].forEach(v => r.insertCell().textContent = v || ""); return r; }));
+    [x.d, x.c, x.a, x.n, x.f, x.e, x.be].forEach(v => r.insertCell().textContent = v || ""); return r; }));
 }
 async function copyHtml(html, text) {
   try { await navigator.clipboard.write([new ClipboardItem({"text/html": new Blob([html], {type:"text/html"}), "text/plain": new Blob([text], {type:"text/plain"})})]); return true; }
@@ -135,13 +157,20 @@ $("copy").onclick = async () => { const g = ready(); if (!g) return;
 $("gmail").onclick = () => { const g = ready(); if (!g) return;
   open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent($("e").value.trim()) + "&su=" + encodeURIComponent(subject(g)), "_blank");
   say("Click in the message area and paste (Ctrl+V, or Cmd+V on a Mac)."); };
+$("rcopy").onclick = async () => { const g = ready(); if (!g) return;
+  const ok = await copyHtml(receipt(g, CONFIG.siteUrl), rsubject(g) + "\n\nGift card code: " + g.c);
+  if (ok) save(g); say(ok ? "Receipt copied. Now click Open Gmail for receipt and paste it." : "The browser blocked copying. Try Chrome."); };
+$("rgmail").onclick = () => { const g = ready(); if (!g) return;
+  const be = $("be").value.trim(); if (!be) { say("Add the buyer's email first."); $("be").focus(); return; }
+  open("https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(be) + "&su=" + encodeURIComponent(rsubject(g)), "_blank");
+  say("Click in the message area and paste (Cmd+V on a Mac, Ctrl+V on Windows)."); };
 $("test").onclick = () => { const g = ready(); if (g) open(link(g), "_blank"); };
 $("link").onclick = async () => { const g = ready(); if (!g) return;
   const ok = await copyHtml(`<a href="${esc(link(g))}">${esc(link(g))}</a>`, link(g)); if (ok) save(g); say(ok ? "Link copied. You can text it." : "The browser blocked copying. Try Chrome."); };
 $("next").onclick = () => { $("f").reset(); $("c").value = newCode(); draw(); say(""); $("n").focus(); };
 $("csv").onclick = () => {
   const q = v => '"' + String(v || "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
-  const csv = "\ufeff" + [["Date","Code","Gift","For","From","Email"], ...log.map(x => [x.d,x.c,x.a,x.n,x.f,x.e])].map(r => r.map(q).join(",")).join("\r\n");
+  const csv = "\ufeff" + [["Date","Code","Gift","For","From","Email","Buyer email"], ...log.map(x => [x.d,x.c,x.a,x.n,x.f,x.e,x.be])].map(r => r.map(q).join(",")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "gift cards.csv"; a.click();
 };
 $("f").addEventListener("input", draw);
