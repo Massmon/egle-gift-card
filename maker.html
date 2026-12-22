@@ -98,7 +98,7 @@ ${g.m ? row(`&ldquo;${esc(g.m).replace(/\n/g, "<br>")}&rdquo;`, "4px 32px 18px",
 ${row(`<a href="${u}"><img src="${img}card.jpg" width="440" alt="Your gift card" style="display:inline-block;border:0;width:100%;max-width:440px;height:auto"></a>`, "8px 20px 24px")}
 <tr><td align="center" style="padding:0 20px 18px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#151112" style="background-color:#151112;border-radius:5px"><a href="${u}" style="display:inline-block;padding:16px 38px;${sans};font-size:18px;line-height:22px;color:#ffffff;text-decoration:none;border-radius:5px;background-color:#151112"><span style="color:#ffffff">Open your gift</span></a></td></tr></table></td></tr>
 ${row(`<a href="${esc(CONFIG.bookingUrl)}" style="color:#2f6fd6;text-decoration:underline">Book an appointment</a>`, "0 20px 30px", sans + ";font-size:16px;line-height:24px")}
-<tr><td align="center" bgcolor="#f4f4f6" style="background-color:#f4f4f6;padding:22px 20px;border-radius:12px;text-align:center;${sans};font-size:14px;line-height:22px;color:#4a4444">${g.c ? `Gift card code: <b>${esc(g.c)}</b><br>` : ""}${biz}<br>${esc(CONFIG.addressLine1)}, ${esc(CONFIG.addressLine2)}</td></tr>
+<tr><td align="center" bgcolor="#f4f4f6" style="background-color:#f4f4f6;padding:22px 20px;border-radius:12px;text-align:center;${sans};font-size:14px;line-height:22px;color:#4a4444">${g.c ? `Gift card code: <b>${esc(g.c)}</b><br>` : ""}${biz}<br>${esc(CONFIG.addressLine1)}, ${esc(CONFIG.addressLine2)}<br>By appointment only. Text ${esc(CONFIG.phone)} to book.</td></tr>
 </table></td></tr></table>`;
 }
 function draw() {

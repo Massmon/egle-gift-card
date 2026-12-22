@@ -5,5 +5,5 @@ const CONFIG = {
   bookingUrl: "https://www.vagaro.com/skinstudiobyegle",
   addressLine1: "95 Almshouse Rd, Suite 301",
   addressLine2: "Richboro, PA 18954",
-  note: "By appointment only. Please mention your gift card code when you book."
+  phone: "215-778-0449"
 };

@@ -33,9 +33,13 @@ button,.btn{font:500 16px Sans,Arial,sans-serif;cursor:pointer}
 .addr,.back,.front{filter:drop-shadow(0 14px 22px rgba(30,0,3,.45))}
 .back{filter:none}
 .addr{z-index:4;background:var(--paper);border-radius:5px;container-type:inline-size}
-.addr .ret{position:absolute;left:5%;top:8%;width:19%;mix-blend-mode:multiply}
-.addr .to{position:absolute;left:8%;right:8%;top:45%;text-align:center;font:400 13cqw/1.15 Script,cursive;overflow-wrap:anywhere}
-.addr .to.long{font-size:9cqw}
+.addr .logo{position:absolute;right:5%;top:6%;width:24%;mix-blend-mode:multiply}
+.addr small{display:block;font:500 2.6cqw/1 Sans,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7a6a66}
+.addr .from{position:absolute;left:6%;top:9%;max-width:58%}
+.addr .from b{display:block;margin-top:1.5cqw;font:400 7cqw/1.1 Script,cursive;overflow-wrap:anywhere}
+.addr .to{position:absolute;left:8%;right:8%;top:43%;text-align:center}
+.addr .to b{display:block;margin-top:1.5cqw;font:400 12cqw/1.15 Script,cursive;overflow-wrap:anywhere}
+.addr .to b.long{font-size:8.5cqw}
 .stamp{position:absolute;right:5%;top:7%;width:17%;aspect-ratio:4/5;padding:1.3cqw;background:
   radial-gradient(circle,transparent 32%,#fff 34%) -1cqw -1cqw/2cqw 2cqw;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
 .stamp div{height:100%;background:#a81119 url(satin.jpg) 30% 60%/500%;display:grid;place-items:center}
@@ -61,6 +65,7 @@ h2{margin:34px 0 8px;font-weight:500;font-size:15px;color:var(--soft)}
 .place{font-size:20px;text-decoration:underline dotted;text-underline-offset:6px;line-height:1.7}
 iframe{display:block;width:100%;height:280px;border:0;border-radius:10px;margin-top:16px;background:#e9e2df}
 [hidden]{display:none!important}
+#note a{white-space:nowrap}
 .bar{position:fixed;z-index:9;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#fff;border-radius:18px 18px 0 0;text-align:center}
 .btn{display:block;max-width:560px;margin:auto;padding:15px 20px;border-radius:6px;background:var(--ink);color:#fff;text-decoration:none;font-size:17px}
 .btn:hover{background:#b3121c}
@@ -72,9 +77,9 @@ iframe{display:block;width:100%;height:280px;border:0;border-radius:10px;margin-
 <section class="stage" id="stage" aria-label="Your gift card">
   <!-- front of the envelope, with the name on it -->
   <div class="layer addr" id="addr">
-    <img class="ret" src="logo-black.png" alt="">
-    <div class="stamp"><div aria-hidden="true">E</div></div>
-    <div class="to" id="to">For you</div>
+    <div class="from"><small>From</small><b id="fromName">Egle Skin Care</b></div>
+    <img class="logo" src="logo-black.png" alt="">
+    <div class="to"><small>To</small><b id="to">You</b></div>
   </div>
 
   <!-- inside of the envelope and the opened flap (behind the card) -->
@@ -91,7 +96,7 @@ iframe{display:block;width:100%;height:280px;border:0;border-radius:10px;margin-
     </svg>
   </div>
 
-  <img class="card" id="card" src="card.jpg" alt="Egle Skin Care gift card, black with a red ribbon and bow">
+  <img class="card" id="card" src="card.jpg" alt="Egle Skin Care gift card, gold glitter with a red ribbon and bow">
 
   <!-- pocket and closed flap (in front of the card) -->
   <div class="layer front" id="front">
@@ -151,8 +156,10 @@ function show(box, el, value, max) {
 }
 async function fill() {
   const g = await readGift(), name = String(g.n || "").slice(0, 40);
-  $("to").textContent = name || "For you";
+  const giver = String(g.f || "").slice(0, 60);
+  $("to").textContent = name || "You";
   $("to").classList.toggle("long", name.length > 14);
+  $("fromName").textContent = giver || CONFIG.business;
   $("title").textContent = name ? name + ", you've received a gift card!" : "You've received a gift card!";
   if (g.bad) $("title").textContent = "We couldn't verify this gift card";
   show("msg", "msg", g.bad ? "The link may be incomplete. Try opening it from the original email again, or contact " + CONFIG.business + "." : g.m, 600);
@@ -166,12 +173,15 @@ async function fill() {
   $("place").replaceChildren(CONFIG.addressLine1, document.createElement("br"), CONFIG.addressLine2);
   $("place").href = "https://www.google.com/maps/search/?api=1&query=" + q;
   $("map").src = "https://www.google.com/maps?q=" + encodeURIComponent(addr) + "&z=14&output=embed";
-  $("note").textContent = g.c ? CONFIG.note : "By appointment only. Tap the button below to book.";
+  const text = document.createElement("a");
+  text.href = "sms:+1" + CONFIG.phone.replace(/\D/g, ""); text.textContent = CONFIG.phone;
+  $("note").replaceChildren("By appointment only. Text ", text, " or follow the link below to book." + (g.c ? " Please mention your gift card code when you book." : ""));
   $("book").href = CONFIG.bookingUrl;
 }
 
 /* ---- the animation: every step is [element, keyframes, start ms, length ms, easing] ---- */
 let running = [];
+const SLOW = 1.7;   // bigger number = slower animation
 function play() {
   running.forEach(a => a.cancel());
   document.body.classList.add("wait");
@@ -202,7 +212,7 @@ function play() {
     // the first step for each property also sets the starting pose
     const key = id + Object.keys(k[0]).find(p => p !== "opacity");
     const fill = seen[key] ? "forwards" : "both"; seen[key] = 1;
-    return $(id).animate(k, {delay, duration, easing, fill});
+    return $(id).animate(k, {delay: delay * SLOW, duration: duration * SLOW, easing, fill});
   });
   const last = running[running.length - 1];
   last.onfinish = () => document.body.classList.remove("wait");
